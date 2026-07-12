@@ -1,0 +1,57 @@
+
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+-- Lijst met bekende actieve/recente codes voor Steal a Brainrot
+local codes = {
+    "BESTBRAINROTEVER",
+    "FREEOCTOBLOCK777",
+    "OCTOBLOCK555",
+    "FREEOCTO555",
+    "FREEPREMIUMOCTO777",
+    "SUMMERUPD3",
+    "ILOVEFOOD123",
+    "NEEDTHIS4CRAFT333"
+}
+
+-- Functie om het netwerkelement voor codes te vinden
+local function findRedeemRemote()
+    -- Zoek naar bekende namen in ReplicatedStorage
+    local targets = {"RedeemCode", "ClaimCode", "SubmitCode", "CodeRemote", "CodeEvent", "Codes"}
+    
+    for _, name in ipairs(targets) do
+        local found = ReplicatedStorage:FindFirstChild(name, true)
+        if found and (found:IsA("RemoteEvent") or found:IsA("RemoteFunction")) then
+            return found
+        end
+    end
+    return nil
+end
+
+-- Het verzilverproces starten
+local redeemRemote = findRedeemRemote()
+
+if redeemRemote then
+    print("[Auto-Redeem] Code remote gevonden: " .. redeemRemote:GetFullName())
+    
+    for _, code in ipairs(codes) do
+        print("[Auto-Redeem] Code proberen te verzilveren: " .. code)
+        
+        -- Afhankelijk van het type remote sturen we de code door
+        if redeemRemote:IsA("RemoteEvent") then
+            redeemRemote:FireServer(code)
+        elseif redeemRemote:IsA("RemoteFunction") then
+            pcall(function()
+                redeemRemote:InvokeServer(code)
+            end)
+        end
+        
+        -- Korte pauze om anti-cheat of rate limits te voorkomen
+        task.wait(1.5) 
+    end
+    print("[Auto-Redeem] Klaar met het invoeren van alle codes!")
+else
+    warn("[Auto-Redeem] Kon de code-remote niet automatisch vinden. Probeer handmatig via het menu.")
+end
